@@ -57,13 +57,13 @@ function buildSeed(){
   leafA.rotation.z=-.8;leafA.position.set(-.07,.39,0);leafA.scale.setScalar(.001);seed.add(leafA);
   const leafB=leafA.clone();leafB.rotation.z=.8;leafB.position.x=.07;seed.add(leafB);
   seed.userData.leaves=[leafA,leafB];
-  seed.position.set(-.03,.04,.05);
+  seed.position.set(innerWidth>760?1.95:.18,.04,.05);
 }
 
 function buildTree(){
-  tree=new THREE.Group();scene.add(tree);
+  tree=new THREE.Group();tree.position.x=innerWidth>760?1.95:.18;scene.add(tree);
   const trunkMat=new THREE.MeshStandardMaterial({color:0x553923,roughness:.96});
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.17,.28,1,12),trunkMat);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.17,.28,1.7,12),trunkMat);
   trunk.position.y=.85;trunk.scale.y=.001;trunk.castShadow=true;tree.add(trunk);tree.userData.trunk=trunk;
 
   const greens=[
@@ -199,7 +199,7 @@ function wireControls(){
   document.querySelector('#snow-toggle').onclick=e=>{snowOn=!snowOn;snow.visible=snowOn;e.currentTarget.classList.toggle('active',snowOn)};
   document.querySelector('#rotate-toggle').onclick=e=>{autoRotate=!autoRotate;e.currentTarget.classList.toggle('active',autoRotate)};
   document.querySelector('#replay').onclick=()=>{growthStart=performance.now();growing=true;camera.position.set(0,4.1,16.8);camera.lookAt(0,3.35,0);};
-  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));tree.position.x=innerWidth>760?1.95:.18;seed.position.x=innerWidth>760?1.95:.18});
 }
 
 function animate(){

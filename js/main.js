@@ -5,7 +5,7 @@ const loading=document.querySelector('#loading');
 const errorBox=document.querySelector('#error');
 const growthLabel=document.querySelector('#growth-label');
 let renderer,scene,camera,tree,seed,seedStem,snow,starLight;
-let branchTiers=[],bulbs=[],ornaments=[];
+let branchTiers=[],bulbs=[],ornaments=[],decorations=[],growthProgress=0;
 let lightsOn=true,snowOn=true,autoRotate=true,dragging=false;
 let rotationY=0,rotationX=0,lastX=0,lastY=0;
 let growthStart=performance.now(),growing=true;
@@ -128,7 +128,7 @@ function buildLightString(){
     points.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));
   }
   const wire=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xc5a66b,transparent:true,opacity:.62}));
-  tree.add(wire);
+  tree.add(wire);decorations.push(wire);
   const colors=[0xffd28a,0xf4e8c1,0xe6a75c,0xb7d7ad];
   colors.forEach(c=>{});
   for(let i=0;i<145;i++){
@@ -146,7 +146,7 @@ function buildOrnaments(){
   for(let i=0;i<42;i++){
     const t=.12+Math.random()*.77,y=.95+t*5.7,r=2.18*Math.pow(1-t,.84)+.04,a=Math.random()*Math.PI*2;
     const ball=new THREE.Mesh(new THREE.SphereGeometry(.075+Math.random()*.035,14,12),mats[i%palette.length]);
-    ball.position.set(Math.cos(a)*r,y,Math.sin(a)*r);ball.castShadow=true;tree.add(ball);ornaments.push(ball);
+    ball.position.set(Math.cos(a)*r,y,Math.sin(a)*r);ball.castShadow=true;tree.add(ball);ornaments.push(ball);decorations.push(ball);
   }
 }
 function buildTopper(){
@@ -154,10 +154,10 @@ function buildTopper(){
   for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.34:.15,x=Math.cos(a)*r,y=Math.sin(a)*r;i?shape.lineTo(x,y):shape.moveTo(x,y);}
   shape.closePath();
   const star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025}),new THREE.MeshStandardMaterial({color:0xffd98c,emissive:0xffb94d,emissiveIntensity:2.5,metalness:.55,roughness:.2}));
-  const top=new THREE.Group();top.position.set(0,7.45,0);top.add(star);tree.add(top);tree.userData.topper=top;
-  starLight=new THREE.PointLight(0xffd18a,52,8);starLight.position.set(0,7.5,0);tree.add(starLight);
+  const top=new THREE.Group();top.position.set(0,7.45,0);top.add(star);tree.add(top);tree.userData.topper=top;decorations.push(top);
+  starLight=new THREE.PointLight(0xffd18a,52,8);starLight.position.set(0,7.5,0);tree.add(starLight);decorations.push(starLight);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlow(),color:0xffd18a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
-  glow.position.set(0,7.48,0);glow.scale.set(2.1,2.1,1);tree.add(glow);
+  glow.position.set(0,7.48,0);glow.scale.set(2.1,2.1,1);tree.add(glow);decorations.push(glow);
 }
 function makeGlow(){
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
@@ -173,7 +173,7 @@ function buildGifts(){
     box.position.y=h/2;box.castShadow=true;g.add(box);
     const ribbon=new THREE.Mesh(new THREE.BoxGeometry(w+.02,.035,.065),new THREE.MeshStandardMaterial({color:0xe0c17d,metalness:.6,roughness:.25}));
     ribbon.position.y=h+.018;g.add(ribbon);
-    tree.add(g);
+    tree.add(g);decorations.push(g);
   }
 }
 
@@ -206,7 +206,7 @@ function animate(){
   requestAnimationFrame(animate);
   const elapsed=clock.getElapsedTime(),now=performance.now();
   if(growing){
-    const p=clamp((now-growthStart)/7600);
+    const p=clamp((now-growthStart)/7600);growthProgress=p;
     const trunkP=smooth(0,.23,p);
     tree.userData.trunk.scale.y=Math.max(.001,trunkP);
     tree.userData.trunk.position.y=.85*trunkP;
@@ -225,6 +225,8 @@ function animate(){
     else growthLabel.textContent='FULLY GROWN · EVERGREEN';
     if(p>=1)growing=false;
   }
+  decorations.forEach(item=>item.visible=growthProgress>.76);
+  bulbs.forEach(b=>b.visible=lightsOn&&growthProgress>.76);
   if(autoRotate&&!dragging)rotationY+=.0018;
   tree.rotation.y=rotationY;tree.rotation.x=rotationX;
   tree.userData.topper.rotation.y=Math.sin(elapsed*.65)*.12;

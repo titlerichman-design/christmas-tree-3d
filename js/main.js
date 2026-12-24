@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const mount=document.querySelector('#stage');
 const loading=document.querySelector('#loading');
 const errorBox=document.querySelector('#error');
-let renderer,scene,camera,tree,particleMaterial,snow,ornaments=[],bulbs=[],starLight;
+let renderer,scene,camera,tree,particleMaterial,snow,ornaments=[],bulbs=[],starLight,seed;
 let lightsOn=true,snowOn=true,autoRotate=true,dragging=false,rotY=0,rotX=0,lastX=0,lastY=0;
 let intro=0,introStart=performance.now(),introEnabled=true;
 const clock=new THREE.Clock();
@@ -37,7 +37,9 @@ function buildGround(){
 }
 
 function buildTree(){
-  tree=new THREE.Group();scene.add(tree);
+  tree=new THREE.Group();scene.add(tree);tree.scale.set(1,.015,1);
+  seed=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),new THREE.MeshStandardMaterial({color:0xb58b52,roughness:.72,metalness:.08,transparent:true,opacity:1}));
+  seed.position.set(0,.12,0);scene.add(seed);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,1.9,12),new THREE.MeshStandardMaterial({color:0x49301f,roughness:1}));
   trunk.position.y=.9;tree.add(trunk);
 
@@ -152,12 +154,20 @@ function wireControls(){
   document.querySelector('#soundless').onclick=e=>{lightsOn=!lightsOn;bulbs.forEach(b=>b.visible=lightsOn);starLight.intensity=lightsOn?60:9;e.currentTarget.classList.toggle('active',lightsOn)};
   document.querySelector('#snow-toggle').onclick=e=>{snowOn=!snowOn;snow.visible=snowOn;e.currentTarget.classList.toggle('active',snowOn)};
   document.querySelector('#auto-toggle').onclick=e=>{autoRotate=!autoRotate;e.currentTarget.classList.toggle('active',autoRotate)};
-  document.querySelector('#replay').onclick=()=>{intro=0;introStart=performance.now();introEnabled=true;camera.position.set(0,4.2,15.5)};
+  document.querySelector('#replay').onclick=()=>{intro=0;introStart=performance.now();introEnabled=true;seed.visible=true;tree.scale.y=.015;camera.position.set(0,4.2,15.5)};
   addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));particleMaterial.uniforms.uPixelRatio.value=Math.min(devicePixelRatio,1.8)});
 }
 function animate(){
   requestAnimationFrame(animate);const t=clock.getElapsedTime();
-  if(introEnabled){intro=THREE.MathUtils.clamp((performance.now()-introStart)/5200,0,1);if(intro>=1)introEnabled=false;particleMaterial.uniforms.uProgress.value=intro;}
+  if(introEnabled){
+    intro=THREE.MathUtils.clamp((performance.now()-introStart)/6500,0,1);
+    if(intro>=1){introEnabled=false;seed.visible=false;}
+    const growth=intro*intro*(3-2*intro);
+    tree.scale.y=.015+growth*.985;
+    seed.scale.setScalar(1-growth*.72);
+    seed.material.opacity=1-growth;
+    particleMaterial.uniforms.uProgress.value=THREE.MathUtils.clamp((intro-.12)/.88,0,1);
+  }
   particleMaterial.uniforms.uTime.value=t;
   if(autoRotate&&!dragging)rotY+=.0015;
   tree.rotation.y=rotY;tree.rotation.x=rotX;

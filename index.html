@@ -3,37 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050914">
-  <title>A Christmas Moment — 3D Experience</title>
+  <meta name="theme-color" content="#07100e">
+  <title>Evergreen — A Living Christmas Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-  </script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
   <main id="experience">
-    <div id="stage" aria-label="Interactive 3D Christmas tree"></div>
-    <div class="grain"></div><div class="vignette"></div>
+    <div id="stage" aria-label="Interactive three dimensional evergreen tree"></div>
+    <div class="ambient"></div><div class="grain"></div><div class="vignette"></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><span>WINTER <b>STUDIO</b></span></div>
-      <div class="edition">AN INTERACTIVE CHRISTMAS EXPERIENCE <span>·</span> 2026</div>
+      <a class="brand" href="#" aria-label="Evergreen home"><span class="brand-mark">✳</span><span>EVERGREEN <b>STUDIO</b></span></a>
+      <div class="edition">A LIVING CHRISTMAS EXPERIENCE <span>·</span> NO. 01</div>
     </header>
     <section class="hero-copy">
-      <p class="eyebrow">A LITTLE MAGIC FOR YOU</p>
-      <h1>Merry<br><em>Christmas</em></h1>
-      <p class="subcopy">May your world be filled with wonder,<br>light and beautiful little moments.</p>
+      <p class="eyebrow"><span></span> THE ART OF GROWING WONDER</p>
+      <h1>From a seed<br>to <em>something</em><br>beautiful.</h1>
+      <p class="subcopy">A little life. A little light.<br>A moment worth slowing down for.</p>
+      <div class="growth-status"><span class="status-dot"></span><span id="growth-label">A NEW BEGINNING</span></div>
     </section>
-    <div class="bottom-bar">
-      <div class="hint"><span class="mouse-icon">⌖</span> DRAG TO EXPLORE <i>·</i> SCROLL TO ZOOM</div>
+    <div class="tree-caption"><span>01</span><i></i><span>THE EVERGREEN</span></div>
+    <footer class="bottom-bar">
+      <div class="hint"><span class="drag-icon">↔</span> DRAG TO ROTATE <i>·</i> SCROLL TO ZOOM</div>
       <div class="actions">
-        <button id="soundless" class="icon-button" aria-label="Toggle lights" title="Toggle lights">✧ <span>LIGHTS</span></button>
-        <button id="snow-toggle" class="icon-button" title="Toggle snow">❄ <span>SNOW</span></button>
-        <button id="auto-toggle" class="icon-button active" title="Toggle rotation">↻ <span>ROTATE</span></button>
-        <button id="replay" class="replay-button">REPLAY INTRO <b>↗</b></button>
+        <button id="lights-toggle" class="icon-button active" type="button">✧ <span>LIGHTS</span></button>
+        <button id="snow-toggle" class="icon-button active" type="button">❄ <span>SNOW</span></button>
+        <button id="rotate-toggle" class="icon-button active" type="button">↻ <span>ROTATE</span></button>
+        <button id="replay" class="replay-button" type="button">WATCH AGAIN <b>↗</b></button>
       </div>
-    </div>
-    <div id="loading" class="loading"><span class="loader"></span><span>PREPARING A LITTLE MAGIC</span></div>
-    <div id="error" class="error" hidden>3D scene could not load. Please check your internet connection and refresh.</div>
+    </footer>
+    <div id="loading" class="loading"><span class="loader"></span><span>GROWING A LITTLE WONDER</span></div>
+    <div id="error" class="error" hidden>3D scene could not start. Please refresh and check your connection.</div>
   </main>
   <script type="module" src="./js/main.js"></script>
 </body>
